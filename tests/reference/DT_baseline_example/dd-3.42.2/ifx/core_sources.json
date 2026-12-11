@@ -2,12 +2,12 @@
  "dd_version": "3.42.2",
  "values": {
   "source[0]/identifier/index": 3,
-  "source[0]/global_quantities[0]/power": 19739363.693659954,
-  "source[0]/global_quantities[0]/electrons/power": 19739363.693659954,
-  "source[0]/global_quantities[1]/power": 19828798.81352657,
-  "source[0]/global_quantities[1]/electrons/power": 19828798.81352657,
-  "source[0]/global_quantities[2]/power": 19977569.86699626,
-  "source[0]/global_quantities[2]/electrons/power": 19977569.86699626,
+  "source[0]/global_quantities[0]/power": 19739371.163955037,
+  "source[0]/global_quantities[0]/electrons/power": 19739371.163955037,
+  "source[0]/global_quantities[1]/power": 19828798.49890819,
+  "source[0]/global_quantities[1]/electrons/power": 19828798.49890819,
+  "source[0]/global_quantities[2]/power": 19977575.863588076,
+  "source[0]/global_quantities[2]/electrons/power": 19977575.863588076,
   "source[0]/profiles_1d[0]/grid/rho_tor_norm": {
    "summary": {
     "shape": [
@@ -68,10 +68,10 @@
     "shape": [
      300
     ],
-    "min": -1.5892570161833755e-10,
-    "max": 1481067.0306570774,
-    "mean": 130783.62897888491,
-    "rms": 334660.3416018751
+    "min": -3.1640080418224985e-10,
+    "max": 1481067.4240293799,
+    "mean": 130783.73431549742,
+    "rms": 334660.60523131693
    }
   },
   "source[0]/profiles_1d[0]/j_parallel": {
@@ -79,10 +79,10 @@
     "shape": [
      300
     ],
-    "min": -496966.4817693139,
-    "max": 3125794.9906244795,
-    "mean": 61496.09848279246,
-    "rms": 536535.0093151232
+    "min": -496965.0896285629,
+    "max": 3125794.694640055,
+    "mean": 61496.00922721632,
+    "rms": 536534.9496239197
    }
   },
   "source[0]/profiles_1d[0]/ion[0]/element[0]/a": 3.0,
@@ -175,10 +175,10 @@
     "shape": [
      300
     ],
-    "min": -1.63269801326983e-10,
-    "max": 1405832.0262609809,
-    "mean": 109166.09966213531,
-    "rms": 278020.89947512205
+    "min": -1.6393875682273274e-10,
+    "max": 1405830.922961089,
+    "mean": 109166.09979107777,
+    "rms": 278020.83752436464
    }
   },
   "source[0]/profiles_1d[1]/j_parallel": {
@@ -186,10 +186,10 @@
     "shape": [
      300
     ],
-    "min": -302110.15907314856,
-    "max": 2261960.632359158,
-    "mean": 70088.29544541996,
-    "rms": 432119.56622572505
+    "min": -302110.2446908142,
+    "max": 2261961.923183909,
+    "mean": 70088.30964297926,
+    "rms": 432119.62456348113
    }
   },
   "source[0]/profiles_1d[1]/ion[0]/element[0]/a": 3.0,
@@ -282,10 +282,10 @@
     "shape": [
      300
     ],
-    "min": -2.8652162659480635e-10,
-    "max": 433536.4839020474,
-    "mean": 66294.56927165393,
-    "rms": 124399.92380682251
+    "min": -2.550381130846916e-10,
+    "max": 433537.21093922737,
+    "mean": 66294.7350340326,
+    "rms": 124399.98802947598
    }
   },
   "source[0]/profiles_1d[2]/j_parallel": {
@@ -293,10 +293,10 @@
     "shape": [
      300
     ],
-    "min": -199571.455108505,
-    "max": 601085.701271565,
-    "mean": 20236.662517026372,
-    "rms": 156670.48371809293
+    "min": -199571.4441699195,
+    "max": 601084.4805553028,
+    "mean": 20236.559710145983,
+    "rms": 156670.33818163822
    }
   },
   "source[0]/profiles_1d[2]/ion[0]/element[0]/a": 3.0,

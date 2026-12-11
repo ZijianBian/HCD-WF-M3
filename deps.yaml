@@ -47,7 +47,7 @@ combinations:
       - NAG/26-intel-compilers-2025.2.0
       - Fundamental-Constants/0.2.1
       - IDStools/2.5.0-intel-2025b
-      - MUSCLE3/0.10.0-intel-2025b
+      - MUSCLE3/0.11.0-intel-2025b
       - Waveform-Cooker/1.10.0-GCCcore-14.3.0
   intel-2025b-dd3:
     modules:
@@ -60,7 +60,7 @@ combinations:
       - NAG/26-intel-compilers-2025.2.0
       - Fundamental-Constants/0.2.1
       - IDStools/2.5.0-intel-2025b
-      - MUSCLE3/0.10.0-intel-2025b
+      - MUSCLE3/0.11.0-intel-2025b
       - Waveform-Cooker/1.10.0-GCCcore-14.3.0
   intel-2023b-dd3:
     modules:
@@ -111,7 +111,7 @@ components:
     ref: feature/DD3_and_DD4
   torbeam:
     repo: ssh://git@git.iter.org/heat/torbeam.git
-    ref: feature/DD3_and_DD4
+    ref: b5a09c930c5019f53f28e37f939a659a90aa2918
 
 interactive:
   easybuild_module: EasyBuild/5.4.1

@@ -2,12 +2,12 @@
  "dd_version": "3.42.2",
  "values": {
   "source[0]/identifier/index": 3,
-  "source[0]/global_quantities[0]/power": 19739357.055236377,
-  "source[0]/global_quantities[0]/electrons/power": 19739357.055236377,
-  "source[0]/global_quantities[1]/power": 19828795.645398054,
-  "source[0]/global_quantities[1]/electrons/power": 19828795.645398054,
-  "source[0]/global_quantities[2]/power": 19977566.316464286,
-  "source[0]/global_quantities[2]/electrons/power": 19977566.316464286,
+  "source[0]/global_quantities[0]/power": 19739357.733965725,
+  "source[0]/global_quantities[0]/electrons/power": 19739357.733965725,
+  "source[0]/global_quantities[1]/power": 19828795.983861472,
+  "source[0]/global_quantities[1]/electrons/power": 19828795.983861472,
+  "source[0]/global_quantities[2]/power": 19977569.92138103,
+  "source[0]/global_quantities[2]/electrons/power": 19977569.92138103,
   "source[0]/profiles_1d[0]/grid/rho_tor_norm": {
    "summary": {
     "shape": [
@@ -68,10 +68,10 @@
     "shape": [
      300
     ],
-    "min": -2.373527153814339e-10,
-    "max": 1481072.3798725158,
-    "mean": 130783.97972496807,
-    "rms": 334661.9391015479
+    "min": -1.598253999766699e-10,
+    "max": 1481072.3798720618,
+    "mean": 130783.9673414089,
+    "rms": 334661.8837848136
    }
   },
   "source[0]/profiles_1d[0]/j_parallel": {
@@ -79,10 +79,10 @@
     "shape": [
      300
     ],
-    "min": -496967.34199506,
-    "max": 3125785.8380895103,
-    "mean": 61495.19712172791,
-    "rms": 536533.0812054278
+    "min": -496967.5858882365,
+    "max": 3125785.8381122397,
+    "mean": 61495.21354342211,
+    "rms": 536533.0407624538
    }
   },
   "source[0]/profiles_1d[0]/ion[0]/element[0]/a": 3.0,
@@ -175,10 +175,10 @@
     "shape": [
      300
     ],
-    "min": -2.4590813523409914e-10,
-    "max": 1405832.8040185198,
-    "mean": 109166.33899355067,
-    "rms": 278021.59303388867
+    "min": -1.5770197296494735e-10,
+    "max": 1405821.895127897,
+    "mean": 109166.19928569242,
+    "rms": 278020.46636582084
    }
   },
   "source[0]/profiles_1d[1]/j_parallel": {
@@ -186,10 +186,10 @@
     "shape": [
      300
     ],
-    "min": -302081.6367316178,
-    "max": 2261942.2612355244,
-    "mean": 70088.41906155087,
-    "rms": 432118.9178709649
+    "min": -302080.0502217476,
+    "max": 2261959.8883140255,
+    "mean": 70088.67379589865,
+    "rms": 432120.5246463954
    }
   },
   "source[0]/profiles_1d[1]/ion[0]/element[0]/a": 3.0,
@@ -282,10 +282,10 @@
     "shape": [
      300
     ],
-    "min": -2.3580920385103425e-10,
-    "max": 433526.27112099057,
-    "mean": 66294.78217952332,
-    "rms": 124400.03012802865
+    "min": -1.8879022169510023e-10,
+    "max": 433525.6883110908,
+    "mean": 66294.78016207194,
+    "rms": 124400.04588974632
    }
   },
   "source[0]/profiles_1d[2]/j_parallel": {
@@ -293,10 +293,10 @@
     "shape": [
      300
     ],
-    "min": -199566.54777013243,
-    "max": 601103.9199197055,
-    "mean": 20237.93569833095,
-    "rms": 156672.87082012722
+    "min": -199566.54766425007,
+    "max": 601104.3442998237,
+    "mean": 20237.90062366468,
+    "rms": 156672.8988126819
    }
   },
   "source[0]/profiles_1d[2]/ion[0]/element[0]/a": 3.0,

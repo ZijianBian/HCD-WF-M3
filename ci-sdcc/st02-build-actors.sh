@@ -78,6 +78,13 @@ else
     ACTOR_CACHE_ROOT="${ACTOR_CACHE_ROOT:-${XDG_CACHE_HOME:-$HOME/.cache}/hcd-wf-actors}"
 fi
 
+# git (also for actor_install.py) without the module libraries, which crash git-remote-https
+GIT_WRAPPER_DIR=$(mktemp -d) || exit 1
+trap 'rm -rf "$GIT_WRAPPER_DIR"' EXIT
+printf '#!/bin/sh\nexec env -u LD_LIBRARY_PATH %s "$@"\n' "$(command -v git)" > "$GIT_WRAPPER_DIR/git"
+chmod +x "$GIT_WRAPPER_DIR/git"
+export PATH="$GIT_WRAPPER_DIR:$PATH"
+
 # Clone over HTTPS with a token instead of SSH. GIT_CONFIG_* applies to every git command of this
 # script and of actor_install.py, without writing the token to a git config file
 GIT_HTTP_TOKEN="${GIT_HTTP_TOKEN:-${bamboo_HTTP_AUTH_BEARER_PASSWORD:-}}"
