@@ -11,7 +11,7 @@ MODULES: [IMAS-Python, iWrap, INTERPOS, XMLlib, CMake, IMAS-Fortran]
 
 BUILDS:
   - DIR: torbeam/tests/test_imas
-    CMD: cd build && rm -f CMakeCache.txt && find . -name link.txt -exec rm -rf {} \; && cmake ../../.. -DUSE_PERF=ON -DUSE_LAGR_INTERPOL=ON -DUSE_XHOST=ON -DUSE_OPENMP=ON && make clean && make torbeam_imas
+    CMD: cd build && rm -f CMakeCache.txt && find . -name link.txt -exec rm -rf {} \; && cmake ../../.. -DUSE_PERF=ON -DUSE_LAGR_INTERPOL=ON -DUSE_XHOST=OFF -DUSE_OPENMP=ON && make clean && make torbeam_imas
 
 ACTORS:
   # iWrap yaml chosen from the compiler (FC) and the Data Dictionary major version (IMAS_VERSION)
