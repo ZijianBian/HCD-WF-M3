@@ -13,9 +13,9 @@
 #
 # Each case runs on copies of its configuration writing HDF5 output to the database HCDWF_CI under
 # ci_regression/<CASE>/{full,slice}/imasdb, so runs do not touch the user database and can run in parallel.
-# The values of each IDS are compared with tests/reference/<CASE>/dd-<IMAS_VERSION>/<IDS>.json
-# when that file exists; when the subdirectory dd-<IMAS_VERSION>/<REF_COMPILER>/ exists (REF_COMPILER
-# defaults to FC, e.g. ifx), its files are used instead (and written with UPDATE_REFERENCE=1).
+# The values of each IDS are compared with tests/reference/<CASE>/dd-<IMAS_VERSION>/<REF_COMPILER>/<IDS>.json
+# when that file exists (REF_COMPILER defaults to FC, e.g. ifort or ifx), and written there with
+# UPDATE_REFERENCE=1.
 
 source ./ci-sdcc/st00-header.sh || exit 1
 
@@ -135,8 +135,7 @@ for test in $TESTS; do
     work="$RESULTS_DIR/$case_name/full"
     run_step "hcd_nogui" "$work/hcd_nogui.log" hcd_nogui -c "$work" || FAILED+=("$case_name:hcd_nogui")
     if [[ -n "$expected_ids" ]]; then
-        ref_dir="$ROOT_DIR/tests/reference/$case_name/dd-${IMAS_VERSION:-unknown}"
-        [[ -d "$ref_dir/${REF_COMPILER:-$FC}" ]] && ref_dir="$ref_dir/${REF_COMPILER:-$FC}"
+        ref_dir="$ROOT_DIR/tests/reference/$case_name/dd-${IMAS_VERSION:-unknown}/${REF_COMPILER:-$FC}"
         check_args=(--reference-dir "$ref_dir")
         check_args+=(--rtol "${RTOL:-1e-6}")
         [[ "${UPDATE_REFERENCE:-}" =~ ^([Tt]rue|1)$ ]] && check_args+=(--update)
