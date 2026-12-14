@@ -4,7 +4,7 @@
 #
 #   COMBO     combination of deps.yaml whose modules build and run all actors (required)
 #   TESTS     space-separated CASE:IDS,IDS entries, CASE being a folder of tests/data and IDS the
-#             IDSs the actors must write, e.g. "GRAYSCALE:waves" (required)
+#             IDSs the actors must write, e.g. "GRAYSCALE:waves" (default: the entries of tests/regression_cases.txt)
 #   ACTORS    see st02-build-actors.sh, only read when actor_paths.env does not exist yet
 #   UPDATE_REFERENCE  set to 1 to write the reference values from this run instead of comparing
 #   RTOL      relative tolerance of the value comparison (default: 1e-6)
@@ -24,7 +24,9 @@ if [[ -n "${bamboo_buildKey:-}" ]]; then
     set -e -u -o pipefail
 fi
 
-if [[ -z "${TESTS:-}" ]]; then
+TESTS="${TESTS:-$(sed 's/#.*//' tests/regression_cases.txt | xargs)}"
+export TESTS
+if [[ -z "$TESTS" ]]; then
     echo "ERROR: Set TESTS to a space-separated list of CASE:IDS,IDS entries, e.g. GRAYSCALE:waves" >&2
     exit 1
 fi

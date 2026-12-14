@@ -1,0 +1,6 @@
+# Regression cases of ci-sdcc/st03-regression.sh: CASE:IDS,IDS (CASE = folder of tests/data, IDS = output IDSs compared with tests/reference)
+GRAY_PION:waves,core_sources
+EC_IC_NBI:waves,distributions,distribution_sources
+FOPLA_TEST:waves,distributions,distribution_sources
+GRAYSCALE:waves
+DT_baseline_example:waves,core_sources

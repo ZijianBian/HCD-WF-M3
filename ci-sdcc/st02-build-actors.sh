@@ -32,8 +32,9 @@ ROOT_DIR=$(pwd)
 DEPS_YAML="${DEPS_FILE:-$ROOT_DIR/deps.yaml}"
 
 if [[ -z "${ACTORS:-}" ]]; then
-    if [[ -z "${TESTS:-}" ]]; then
-        echo "ERROR: Set ACTORS to a space-separated list of actor_install YAML names, or TESTS." >&2
+    TESTS="${TESTS:-$(sed 's/#.*//' tests/regression_cases.txt | xargs)}"
+    if [[ -z "$TESTS" ]]; then
+        echo "ERROR: Set ACTORS to a space-separated list of actor_install YAML names, or TESTS (no case in tests/regression_cases.txt)." >&2
         exit 1
     fi
     # The codes selected in the input_workflow.xml (input_workflow_reg.xml when HCDWF_TEST_MODE=1 and it
