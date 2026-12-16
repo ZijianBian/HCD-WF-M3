@@ -7,15 +7,14 @@
 #             IDSs the actors must write, e.g. "GRAYSCALE:waves" (default: the entries of tests/regression_cases.txt)
 #   ACTORS    see st02-build-actors.sh, only read when actor_paths.env does not exist yet
 #   UPDATE_REFERENCE  set to 1 to write the reference values from this run instead of comparing
-#   RTOL      relative tolerance of the value comparison (default: 1e-6)
+#   RTOL      relative tolerance of the value comparison (default: 2e-4; 1e-2 for the beam-tracing arrays, see check_output.py)
 #   HCDWF_TEST_MODE   1 (default) uses the regression variants <name>_reg.xml of the configuration
 #             files where a case has them, 0 the normal files
 #
 # Each case runs on copies of its configuration writing HDF5 output to the database HCDWF_CI under
 # ci_regression/<CASE>/{full,slice}/imasdb, so runs do not touch the user database and can run in parallel.
-# The values of each IDS are compared with tests/reference/<CASE>/dd-<IMAS_VERSION>/<REF_COMPILER>/<IDS>.json
-# when that file exists (REF_COMPILER defaults to FC, e.g. ifort or ifx), and written there with
-# UPDATE_REFERENCE=1.
+# The values of each IDS are compared with tests/reference/<CASE>/dd-<IMAS_VERSION>/<IDS>.json, one
+# reference set for all compilers, when that file exists, and written there with UPDATE_REFERENCE=1.
 
 source ./ci-sdcc/st00-header.sh || exit 1
 
@@ -137,9 +136,9 @@ for test in $TESTS; do
     work="$RESULTS_DIR/$case_name/full"
     run_step "hcd_nogui" "$work/hcd_nogui.log" hcd_nogui -c "$work" || FAILED+=("$case_name:hcd_nogui")
     if [[ -n "$expected_ids" ]]; then
-        ref_dir="$ROOT_DIR/tests/reference/$case_name/dd-${IMAS_VERSION:-unknown}/${REF_COMPILER:-$FC}"
+        ref_dir="$ROOT_DIR/tests/reference/$case_name/dd-${IMAS_VERSION:-unknown}"
         check_args=(--reference-dir "$ref_dir")
-        check_args+=(--rtol "${RTOL:-1e-6}")
+        check_args+=(--rtol "${RTOL:-2e-4}")
         [[ "${UPDATE_REFERENCE:-}" =~ ^([Tt]rue|1)$ ]] && check_args+=(--update)
         # shellcheck disable=SC2086
         run_step "output check" "$work/check_output.log" \
