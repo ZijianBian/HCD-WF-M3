@@ -37,11 +37,16 @@ if [[ -z "$TESTS" ]]; then
     exit 1
 fi
 
-# Actors built (or found in the cache) by st02
+# Actor modules found and actors built (or found in the cache) by st02
 if [[ ! -f actor_paths.env ]]; then
     bash ./ci-sdcc/st02-build-actors.sh || exit 1
 fi
 source ./actor_paths.env
+if [[ -n "${ACTOR_MODULES:-}" ]]; then
+    # shellcheck disable=SC2086
+    module load $ACTOR_MODULES || exit 1
+    echo "> Actor modules loaded: $ACTOR_MODULES"
+fi
 
 ################################################################################################
 #                                   Runtime environment                                        #

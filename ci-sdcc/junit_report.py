@@ -107,6 +107,7 @@ def main():
         "git commit": git_commit(),
         "modules": os.getenv("LOADEDMODULES", ""),
         "RTOL": os.getenv("RTOL", ""),
+        "actor sources": os.getenv("ACTOR_SOURCES", ""),
     }
     root = ET.Element("testsuites", name=f"HCD-WF regression {combo}")
     cases = {

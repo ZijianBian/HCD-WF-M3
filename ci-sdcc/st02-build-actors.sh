@@ -10,16 +10,19 @@
 #                    e.g. "grayscale=develop"
 #   ACTOR_CACHE_ROOT cache location (default: /mnt/bamboo_deploy/HCD-WF/actor-cache on Bamboo,
 #                    ~/.cache/hcd-wf-actors otherwise)
-#   FORCE_REBUILD    set to 1 to rebuild even if the actor is cached
+#   FORCE_REBUILD    set to 1 to build every actor from source, even if a module exists or the actor is cached
 #   GIT_HTTP_TOKEN   HTTP access token for git.iter.org (default: $bamboo_HTTP_AUTH_BEARER_PASSWORD).
 #                    When set, the ssh://git@git.iter.org/ URLs of the actor YAMLs are cloned over HTTPS,
 #                    for agents without an SSH key
 #
-# The source of each actor is components.<DIR> of deps.yaml (repo + ref); a source DIR without a
+# An actor listed in combinations.<COMBO>.actor_modules of deps.yaml is taken from the first tree of
+# actor_module_trees holding that module (official tree, then the stack tree); the other actors are built.
+# The source of each built actor is components.<DIR> of deps.yaml (repo + ref); a source DIR without a
 # component keeps the VERSION of its actor_install YAML.
 # An actor is cached per combination and module list, actor YAML content and resolved source commit,
 # so a new commit on the branch or a different module list triggers a rebuild of that actor only.
-# Writes actor_paths.env with the actor folders to put on PYTHONPATH.
+# Writes actor_paths.env with the actor modules to load (ACTOR_MODULES), the folders of the built actors to put
+# on PYTHONPATH (ACTOR_PATHS) and the source of each actor (ACTOR_SOURCES).
 
 source ./ci-sdcc/st00-header.sh || exit 1
 
@@ -155,8 +158,40 @@ resolve_commit() {
     echo "$commit"
 }
 
-ACTOR_PATHS=""
+# "actor label module" for each actor module of COMBO, label being the first tree of actor_module_trees
+# holding the module, or "none"
+find_actor_modules() {
+    python3 - "$DEPS_YAML" "$COMBO" <<'EOF'
+import os, sys, yaml
+data = yaml.safe_load(open(sys.argv[1]))
+trees = data.get("actor_module_trees") or {}
+for actor, module in (data["combinations"][sys.argv[2]].get("actor_modules") or {}).items():
+    found = [label for label, tree in trees.items() if any(os.path.isfile(f"{tree}/{module}{ext}") for ext in (".lua", ""))]
+    print(actor, (found or ["none"])[0], module)
+EOF
+}
+
+declare -A ACTOR_MODULE=()
+if [[ ! "${FORCE_REBUILD:-}" =~ ^([Tt]rue|1)$ ]]; then
+    modules_found=$(find_actor_modules) || exit 1
+    while read -r actor label module; do
+        if [[ "$label" == none ]]; then
+            echo "> $actor: $module in no tree of actor_module_trees"
+        else
+            ACTOR_MODULE[$actor]="$label $module"
+        fi
+    done <<< "$modules_found"
+fi
+
+ACTOR_PATHS="" ACTOR_MODULES="" ACTOR_SOURCES=""
 for actor in $ACTORS; do
+    if [[ -n "${ACTOR_MODULE[$actor]:-}" ]]; then
+        read -r label module <<< "${ACTOR_MODULE[$actor]}"
+        echo "> $actor: $label $module"
+        ACTOR_MODULES+="${ACTOR_MODULES:+ }$module"
+        ACTOR_SOURCES+="${ACTOR_SOURCES:+; }$actor: $label $module"
+        continue
+    fi
     yml="$ROOT_DIR/actor_install/$actor.yml"
     if [[ ! -f "$yml" ]]; then
         echo "ERROR: $yml does not exist" >&2
@@ -204,10 +239,16 @@ for actor in $ACTORS; do
         exit 1
     }
 
+    echo "> $actor: local build $dest"
     ACTOR_PATHS="$dest/actors${ACTOR_PATHS:+:$ACTOR_PATHS}"
+    ACTOR_SOURCES+="${ACTOR_SOURCES:+; }$actor: local build $dest"
 done
 
-echo "export ACTOR_PATHS=\"$ACTOR_PATHS\"" > actor_paths.env
-echo "> Actor folders written to actor_paths.env"
+{
+    echo "export ACTOR_PATHS=\"$ACTOR_PATHS\""
+    echo "export ACTOR_MODULES=\"$ACTOR_MODULES\""
+    echo "export ACTOR_SOURCES=\"$ACTOR_SOURCES\""
+} > actor_paths.env
+echo "> Actor modules and folders written to actor_paths.env"
 cat actor_paths.env
 echo "> Done"
