@@ -13,8 +13,15 @@
 #
 # Each case runs on copies of its configuration writing HDF5 output to the data entry
 # imas:hdf5?path=ci_regression/<CASE>/{full,slice}/imasdb, so runs do not touch the user database and can run in parallel.
+# ci_regression/junit_<COMBO>.xml receives the JUnit report of all steps, also when a step or the script fails.
 # The values of each IDS are compared with tests/reference/<CASE>/dd-<IMAS_VERSION>/<IDS>.json, one
 # reference set for all compilers, when that file exists, and written there with UPDATE_REFERENCE=1.
+
+ROOT_DIR=$(pwd)
+RESULTS_DIR="$ROOT_DIR/ci_regression"
+rm -rf "$RESULTS_DIR"
+mkdir -p "$RESULTS_DIR"
+trap 'python3 "$ROOT_DIR/ci-sdcc/junit_report.py" "$RESULTS_DIR" "$RESULTS_DIR/junit_${COMBO:-unknown}.xml" $?' EXIT
 
 source ./ci-sdcc/st00-header.sh || exit 1
 
@@ -29,8 +36,6 @@ if [[ -z "$TESTS" ]]; then
     echo "ERROR: Set TESTS to a space-separated list of CASE:IDS,IDS entries, e.g. GRAYSCALE:waves" >&2
     exit 1
 fi
-
-ROOT_DIR=$(pwd)
 
 # Actors built (or found in the cache) by st02
 if [[ ! -f actor_paths.env ]]; then
@@ -74,10 +79,6 @@ python3 -c "from hcdworkflow.workflow_actor import WorkflowActor"
 ################################################################################################
 #                                   Regression tests                                           #
 ################################################################################################
-RESULTS_DIR="$ROOT_DIR/ci_regression"
-rm -rf "$RESULTS_DIR"
-mkdir -p "$RESULTS_DIR"
-
 # Point the output of a configuration copy (input_workflow.xml and its regression variant
 # input_workflow_reg.xml when present) to the data entry with URI $2.
 set_local_output() {
@@ -98,11 +99,19 @@ for name in ("input_workflow.xml", "input_workflow_reg.xml"):
 EOF
 }
 
-# Run one step, keep its log and report the result
+# Copy the configuration of case $1 to $2 and write its output to $2/imasdb
+prepare_run() {
+    cp -r "tests/data/$1/." "$2" && set_local_output "$2" "imas:hdf5?path=$2/imasdb"
+}
+
+# Run one step, keep its log, record it in $STEPS for the JUnit report and report the result
 run_step() {
-    local name=$1 log=$2
+    local name=$1 log=$2 start rc=0
     shift 2
-    if "$@" >"$log" 2>&1; then
+    start=$(date +%s.%N)
+    "$@" >"$log" 2>&1 || rc=$?
+    printf '%s\t%s\t%s\t%s\t%s\n' "$name" "$rc" "$start" "$(date +%s.%N)" "$log" >>"$STEPS"
+    if [[ $rc -eq 0 ]]; then
         echo "  $name: OK"
     else
         echo "  $name: FAILED (see $log)"
@@ -110,6 +119,7 @@ run_step() {
         return 1
     fi
 }
+export RTOL="${RTOL:-2e-4}"
 
 FAILED=()
 for test in $TESTS; do
@@ -117,20 +127,15 @@ for test in $TESTS; do
     expected_ids=${test#*:}
     [[ "$expected_ids" == "$test" ]] && expected_ids=""
 
-    if [[ ! -d "tests/data/$case_name" ]]; then
-        echo "ERROR: tests/data/$case_name does not exist" >&2
-        FAILED+=("$case_name")
-        continue
-    fi
-
+    mkdir -p "$RESULTS_DIR/$case_name"
+    STEPS="$RESULTS_DIR/$case_name/steps.tsv"
     echo "> Test $case_name"
     # One configuration copy per run: both create the output entry, so a shared one would be overwritten
     for run in full slice; do
         work="$RESULTS_DIR/$case_name/$run"
-        mkdir -p "$work"
-        cp -r "tests/data/$case_name/." "$work"
         mkdir -p "$work/imasdb"
-        set_local_output "$work" "imas:hdf5?path=$work/imasdb" || { FAILED+=("$case_name"); continue 2; }
+        run_step "configuration $run" "$work/configuration.log" prepare_run "$case_name" "$work" ||
+            { FAILED+=("$case_name"); continue 2; }
     done
 
     work="$RESULTS_DIR/$case_name/full"
@@ -138,7 +143,7 @@ for test in $TESTS; do
     if [[ -n "$expected_ids" ]]; then
         ref_dir="$ROOT_DIR/tests/reference/$case_name/dd-${IMAS_VERSION:-unknown}"
         check_args=(--reference-dir "$ref_dir")
-        check_args+=(--rtol "${RTOL:-2e-4}")
+        check_args+=(--rtol "$RTOL" --results "$work/check_output.json")
         [[ "${UPDATE_REFERENCE:-}" =~ ^([Tt]rue|1)$ ]] && check_args+=(--update)
         # shellcheck disable=SC2086
         run_step "output check" "$work/check_output.log" \

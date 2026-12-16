@@ -19,10 +19,13 @@ The output entry is read from <config_folder>/input_workflow.xml (input_workflow
 selects it), the same way the workflow opens it.
 """
 import argparse
+import contextlib
+import io
 import json
 import os
 import re
 import sys
+import time
 import xml.etree.ElementTree as ET
 
 import numpy as np
@@ -167,6 +170,41 @@ def compare(name, values, reference, rtol):
     return failed
 
 
+def check_ids(entry, name, args):
+    """Check one IDS of the output entry; 1 when the check fails, else 0"""
+    try:
+        ids = entry.get(name)
+        written = ids.ids_properties.homogeneous_time != ids_defs.EMPTY_INT
+        n_time = len(ids.time) if written else 0
+    except Exception as exc:  # noqa: BLE001 - report any read error as a failed check
+        print(f"  {name}: ERROR while reading ({exc})")
+        return 1
+    if n_time == 0:
+        print(f"  {name}: EMPTY")
+        return 1
+    print(f"  {name}: OK ({n_time} time slices)")
+
+    if not args.reference_dir:
+        return 0
+    ref_file = os.path.join(args.reference_dir, f"{name}.json")
+    values = numerical_values(ids)
+    if args.update:
+        if report_non_finite(values):
+            print(f"  {name}: NaN or Inf in output, reference not written")
+            return 1
+        os.makedirs(args.reference_dir, exist_ok=True)
+        with open(ref_file, "w", encoding="utf-8") as stream:
+            json.dump({"dd_version": ids._dd_version, "values": values}, stream, indent=1)
+            stream.write("\n")
+        print(f"  {name}: reference written to {ref_file} ({len(values)} quantities)")
+        return 0
+    if not os.path.isfile(ref_file):
+        print(f"  {name}: no reference {ref_file}, values not checked")
+        return 0
+    with open(ref_file, encoding="utf-8") as stream:
+        return compare(name, values, json.load(stream)["values"], args.rtol)
+
+
 def main():
     argp = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     argp.add_argument("config_folder")
@@ -174,6 +212,7 @@ def main():
     argp.add_argument("--reference-dir", help="Directory with <ids>.json reference values")
     argp.add_argument("--update", action="store_true", help="Write the reference files from this run")
     argp.add_argument("--rtol", type=float, default=2e-4, help="Relative tolerance (default: %(default)g)")
+    argp.add_argument("--results", help="JSON file receiving the result, duration and output of each IDS check")
     args = argp.parse_args()
 
     try:
@@ -182,42 +221,18 @@ def main():
         print(f"  ERROR: cannot open output entry ({exc})")
         return 1
 
-    failed = 0
+    failed, results = 0, {}
     for name in args.ids:
-        try:
-            ids = entry.get(name)
-            written = ids.ids_properties.homogeneous_time != ids_defs.EMPTY_INT
-            n_time = len(ids.time) if written else 0
-        except Exception as exc:  # noqa: BLE001 - report any read error as a failed check
-            print(f"  {name}: ERROR while reading ({exc})")
-            failed = 1
-            continue
-        if n_time == 0:
-            print(f"  {name}: EMPTY")
-            failed = 1
-            continue
-        print(f"  {name}: OK ({n_time} time slices)")
-
-        if not args.reference_dir:
-            continue
-        ref_file = os.path.join(args.reference_dir, f"{name}.json")
-        values = numerical_values(ids)
-        if args.update:
-            if report_non_finite(values):
-                print(f"  {name}: NaN or Inf in output, reference not written")
-                failed = 1
-                continue
-            os.makedirs(args.reference_dir, exist_ok=True)
-            with open(ref_file, "w", encoding="utf-8") as stream:
-                json.dump({"dd_version": ids._dd_version, "values": values}, stream, indent=1)
-                stream.write("\n")
-            print(f"  {name}: reference written to {ref_file} ({len(values)} quantities)")
-        elif not os.path.isfile(ref_file):
-            print(f"  {name}: no reference {ref_file}, values not checked")
-        else:
-            with open(ref_file, encoding="utf-8") as stream:
-                failed |= compare(name, values, json.load(stream)["values"], args.rtol)
+        start, output = time.time(), io.StringIO()
+        with contextlib.redirect_stdout(output):
+            result = check_ids(entry, name, args)
+        print(output.getvalue(), end="")
+        results[name] = {"failed": result, "time": time.time() - start, "output": output.getvalue()}
+        failed |= result
     entry.close()
+    if args.results:
+        with open(args.results, "w", encoding="utf-8") as stream:
+            json.dump(results, stream, indent=1)
     return failed
 
 
