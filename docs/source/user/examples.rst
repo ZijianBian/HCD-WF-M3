@@ -51,7 +51,9 @@ The output data entry must differ from the input one: the workflow resolves both
 entries as the Access Layer does (user or path, database, shot, run, DD major
 version, symbolic links included) and stops with an error naming both when they
 are the same; change ``output_user_or_path``, ``output_database`` or ``run_out``
-in that case.
+in that case. An ``output_user_or_path`` starting with ``imas:`` is the URI of the
+output data entry (e.g. ``imas:hdf5?path=/scratch/<user>/hcd_out``); ``output_database``,
+``output_backend`` and ``run_out`` are then not used.
 
 Execution
 ~~~~~~~~~

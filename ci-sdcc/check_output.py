@@ -77,6 +77,9 @@ def workflow_parameters(config_folder):
 
 def open_output(config_folder):
     par = workflow_parameters(config_folder)
+    if par["output_user_or_path"].startswith("imas:"):
+        print(f"> Checking output {par['output_user_or_path']}")
+        return imas.DBEntry(par["output_user_or_path"], "r")
     user_or_path = os.getenv("USER") if par["output_user_or_path"] == "default" else par["output_user_or_path"]
     database = par["input_database"] if par["output_database"] == "default" else par["output_database"]
     backend = getattr(ids_defs, f"{par.get('output_backend', 'MDSPLUS')}_BACKEND")

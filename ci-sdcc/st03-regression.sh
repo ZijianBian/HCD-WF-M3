@@ -11,8 +11,8 @@
 #   HCDWF_TEST_MODE   1 (default) uses the regression variants <name>_reg.xml of the configuration
 #             files where a case has them, 0 the normal files
 #
-# Each case runs on copies of its configuration writing HDF5 output to the database HCDWF_CI under
-# ci_regression/<CASE>/{full,slice}/imasdb, so runs do not touch the user database and can run in parallel.
+# Each case runs on copies of its configuration writing HDF5 output to the data entry
+# imas:hdf5?path=ci_regression/<CASE>/{full,slice}/imasdb, so runs do not touch the user database and can run in parallel.
 # The values of each IDS are compared with tests/reference/<CASE>/dd-<IMAS_VERSION>/<IDS>.json, one
 # reference set for all compilers, when that file exists, and written there with UPDATE_REFERENCE=1.
 
@@ -79,12 +79,12 @@ rm -rf "$RESULTS_DIR"
 mkdir -p "$RESULTS_DIR"
 
 # Point the output of a configuration copy (input_workflow.xml and its regression variant
-# input_workflow_reg.xml when present) to the local HDF5 database HCDWF_CI.
+# input_workflow_reg.xml when present) to the data entry with URI $2.
 set_local_output() {
     python3 - "$1" "$2" <<'EOF'
 import os, re, sys
-work_dir, output_path = sys.argv[1], sys.argv[2]
-settings = (("output_user_or_path", output_path), ("output_database", "HCDWF_CI"), ("output_backend", "HDF5"))
+work_dir, output_uri = sys.argv[1], sys.argv[2]
+settings = (("output_user_or_path", output_uri),)
 for name in ("input_workflow.xml", "input_workflow_reg.xml"):
     xml_file = os.path.join(work_dir, name)
     if name == "input_workflow_reg.xml" and not os.path.exists(xml_file):
@@ -130,7 +130,7 @@ for test in $TESTS; do
         mkdir -p "$work"
         cp -r "tests/data/$case_name/." "$work"
         mkdir -p "$work/imasdb"
-        set_local_output "$work" "$work/imasdb" || { FAILED+=("$case_name"); continue 2; }
+        set_local_output "$work" "imas:hdf5?path=$work/imasdb" || { FAILED+=("$case_name"); continue 2; }
     done
 
     work="$RESULTS_DIR/$case_name/full"

@@ -55,13 +55,18 @@ def legacy_uri(user_or_path, database, pulse, run, backend="HDF5", data_version=
     return uri
 
 
+def uri_query(uri):
+    """Query parameters of an IMAS URI, e.g. {"path": ...} for imas:hdf5?path=..."""
+    return dict(item.split("=", 1) for item in re.split("[;&]", urlparse(uri).query) if "=" in item)
+
+
 def legacy_entry_dir(user_or_path, database, pulse, run, backend="HDF5", data_version=None):
     """Directory of the data entry given by the legacy arguments, resolved as the Access Layer does:
     <base>/<database>/<version>/<pulse>/<run>, with <version> taken from the URI (DD major version, see
     legacy_uri) and <base> = user_or_path when it is an absolute path, $IMAS_HOME/shared/imasdb for
     "public", and <home directory of the user>/public/imasdb for a user name."""
     uri = legacy_uri(user_or_path, database, pulse, run, backend, data_version)
-    query = dict(item.split("=", 1) for item in re.split("[;&]", urlparse(uri).query) if "=" in item)
+    query = uri_query(uri)
     user = query["user"]
     if user.startswith("/"):
         base = user
@@ -121,14 +126,23 @@ class WorkflowDbHelper:
             if os.path.isdir(dd3_entry):
                 self.input_data_version = "3"
                 self.input_entry = dd3_entry
+        # An output_user_or_path starting with "imas:" is the URI of the output data entry (with a path= query);
+        # output_database, output_backend and run_out are then not used
+        self.output_uri = output_user_or_path if output_user_or_path.startswith("imas:") else None
         # The output data entry must differ from the input one; checked before any file is opened or written
-        self.output_entry = legacy_entry_dir(
-            output_user_or_path, output_database, shot_number, output_run, output_backend
-        )
+        if self.output_uri:
+            self.output_entry = uri_query(self.output_uri)["path"]
+            output_backend = urlparse(self.output_uri).path.upper()
+        else:
+            self.output_entry = legacy_entry_dir(
+                output_user_or_path, output_database, shot_number, output_run, output_backend
+            )
         check_distinct_entries(self.input_entry, self.output_entry)
 
         # IF THE OUTPUT DATABASE DOES NOT EXIST: CREATE IT
-        if output_user_or_path == os.getenv("USER"):
+        if self.output_uri:
+            output_folder = self.output_entry
+        elif output_user_or_path == os.getenv("USER"):
             output_folder = os.getenv("HOME") + "/public/imasdb/" + output_database + f"/{ddv_backend}/0"
         else:
             output_folder = f"{output_user_or_path}/{output_database}/3/0"
@@ -171,6 +185,14 @@ class WorkflowDbHelper:
         return inputDb
 
     def getOutputDatabase(self):
+        # HDF5 backend: the master file of an existing output entry is removed before the entry is created
+        # again (IMAS-5428); only the resolved output entry is touched
+        h5_master_file = os.path.join(self.output_entry, "master.h5")
+        if self.output_backend == "HDF5" and os.path.isfile(h5_master_file):
+            os.remove(h5_master_file)
+
+        if self.output_uri:
+            return imas.DBEntry(self.output_uri, "w")
         # CREATE OUTPUT DATAFILE
         outputDb = imas.DBEntry(
             getattr(imas.ids_defs, f"{self.output_backend}_BACKEND"),
@@ -179,17 +201,12 @@ class WorkflowDbHelper:
             self.output_run,
             self.output_user_or_path,
         )
-
-        # HDF5 backend: the master file of an existing output entry is removed before the entry is created
-        # again (IMAS-5428); only the resolved output entry is touched
-        h5_master_file = os.path.join(self.output_entry, "master.h5")
-        if self.output_backend == "HDF5" and os.path.isfile(h5_master_file):
-            os.remove(h5_master_file)
-
         _open_or_create(outputDb, "create", "output database")
         return outputDb
 
     def getMachineDatabase(self):
+        if self.output_uri:
+            return imas.DBEntry("imas:memory?path=machine", "w")
         machineDb = imas.DBEntry(
             imas.ids_defs.MEMORY_BACKEND,
             self.output_database,

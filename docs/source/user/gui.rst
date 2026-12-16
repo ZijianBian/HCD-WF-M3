@@ -35,7 +35,10 @@ Workflow Parameters
 +----------------------------+------------------------------------------------+
 | input_shot / input_run     | Input shot and run numbers.                    |
 +----------------------------+------------------------------------------------+
-| output_user_or_path        | Output path or username (`$USER` if default).  |
+| output_user_or_path        | Output path or username (`$USER` if default),  |
+|                            | or the URI of the output data entry, e.g.      |
+|                            | `imas:hdf5?path=/scratch/out` (then the output |
+|                            | database, backend and run are not used).       |
 +----------------------------+------------------------------------------------+
 | output_database            | Output database (defaults to input database).  |
 +----------------------------+------------------------------------------------+
