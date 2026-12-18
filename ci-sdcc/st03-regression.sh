@@ -5,6 +5,7 @@
 #   COMBO     combination of deps.yaml whose modules build and run all actors (required)
 #   TESTS     space-separated CASE:IDS,IDS entries, CASE being a folder of tests/data and IDS the
 #             IDSs the actors must write, e.g. "GRAYSCALE:waves" (default: the entries of tests/regression_cases.txt)
+#   CASES     space-separated CASE names of tests/regression_cases.txt to run, e.g. "GRAY_PION FOPLA_TEST" (default: all; ignored when TESTS is set)
 #   ACTORS    see st02-build-actors.sh, only read when actor_paths.env does not exist yet
 #   UPDATE_REFERENCE  set to 1 to write the reference values from this run instead of comparing
 #   RTOL      relative tolerance of the value comparison (default: 2e-4; 1e-2 for the beam-tracing arrays, see check_output.py)
@@ -13,7 +14,7 @@
 #
 # Each case runs on copies of its configuration writing HDF5 output to the data entry
 # imas:hdf5?path=ci_regression/<CASE>/{full,slice}/imasdb, so runs do not touch the user database and can run in parallel.
-# ci_regression/junit_<COMBO>.xml receives the JUnit report of all steps, also when a step or the script fails.
+# test-reports/junit_<COMBO>.xml (where the Bamboo JUnit Parser looks) receives the JUnit report of all steps, also when a step or the script fails.
 # The values of each IDS are compared with tests/reference/<CASE>/dd-<IMAS_VERSION>/<IDS>.json, one
 # reference set for all compilers, when that file exists, and written there with UPDATE_REFERENCE=1.
 
@@ -21,7 +22,8 @@ ROOT_DIR=$(pwd)
 RESULTS_DIR="$ROOT_DIR/ci_regression"
 rm -rf "$RESULTS_DIR"
 mkdir -p "$RESULTS_DIR"
-trap 'python3 "$ROOT_DIR/ci-sdcc/junit_report.py" "$RESULTS_DIR" "$RESULTS_DIR/junit_${COMBO:-unknown}.xml" $?' EXIT
+mkdir -p "$ROOT_DIR/test-reports"
+trap 'python3 "$ROOT_DIR/ci-sdcc/junit_report.py" "$RESULTS_DIR" "$ROOT_DIR/test-reports/junit_${COMBO:-unknown}.xml" $?' EXIT
 
 source ./ci-sdcc/st00-header.sh || exit 1
 
@@ -30,7 +32,8 @@ if [[ -n "${bamboo_buildKey:-}" ]]; then
     set -e -u -o pipefail
 fi
 
-TESTS="${TESTS:-$(sed 's/#.*//' tests/regression_cases.txt | xargs)}"
+source ./ci-sdcc/select_cases.sh
+TESTS="${TESTS:-$(select_cases)}" || exit 1
 export TESTS
 if [[ -z "$TESTS" ]]; then
     echo "ERROR: Set TESTS to a space-separated list of CASE:IDS,IDS entries, e.g. GRAYSCALE:waves" >&2

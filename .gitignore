@@ -52,6 +52,7 @@ hcdworkflow/_version.py
 
 # CI outputs
 ci_regression/
+test-reports/
 actor_paths.env
 virtualenvdir/
 ci-deps/

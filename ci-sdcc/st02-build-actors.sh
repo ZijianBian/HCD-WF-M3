@@ -6,6 +6,7 @@
 #   ACTORS           actor_install YAML names, e.g. "grayscale hcd_mergers"; when empty, the actors
 #                    selected by the input_workflow.xml of the TESTS cases, plus hcd_mergers
 #   TESTS            see st03-regression.sh, read when ACTORS is empty
+#   CASES            see st03-regression.sh, read when ACTORS and TESTS are empty
 #   ACTOR_VERSIONS   optional DIR=VERSION overrides applied on top of the components of deps.yaml,
 #                    e.g. "grayscale=develop"
 #   ACTOR_CACHE_ROOT cache location (default: /mnt/bamboo_deploy/HCD-WF/actor-cache on Bamboo,
@@ -35,7 +36,8 @@ ROOT_DIR=$(pwd)
 DEPS_YAML="${DEPS_FILE:-$ROOT_DIR/deps.yaml}"
 
 if [[ -z "${ACTORS:-}" ]]; then
-    TESTS="${TESTS:-$(sed 's/#.*//' tests/regression_cases.txt | xargs)}"
+    source ./ci-sdcc/select_cases.sh
+    TESTS="${TESTS:-$(select_cases)}" || exit 1
     if [[ -z "$TESTS" ]]; then
         echo "ERROR: Set ACTORS to a space-separated list of actor_install YAML names, or TESTS (no case in tests/regression_cases.txt)." >&2
         exit 1
